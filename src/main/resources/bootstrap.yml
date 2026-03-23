@@ -1,0 +1,42 @@
+spring:
+  profiles:
+    active: default
+  cloud:
+    config:
+      name: user-service
+      uri: ${CENTRAL_CONFIG_SERVER_URI :http://localhost:8888}
+      fail-fast: true
+      retry:
+        max-attempts: 10
+        max-interval: 2000
+    vault:
+      enabled: true
+      fail-fast: false
+      host: localhost
+      port: 8200
+      scheme: http
+      authentication: APPROLE
+      app-role:
+        role-id: ${VAULT_ROLE_ID}
+        secret-id: ${VAULT_SECRET_ID}
+      kv:
+        enabled: true
+        backend: kv
+        default-context: ticketing
+        profile-separator: '/'
+
+  datasource:
+    url: ${USER_DB_URL}
+    username: ${USER_DB_USERNAME}
+    password: ${USER_DB_PASSWORD}
+
+keycloak:
+  credentials:
+    secret: ${USER_KEYCLOAK_CREDENTIALS}
+
+master:
+  user:
+    username: ${USER_KEYCLOAK_MASTER_USERNAME}
+    password: ${USER_KEYCLOAK_MASTER_PASSWORD}
+  realm: ${USER_KEYCLOAK_MASTER_REALM}
+  client: ${USER_KEYCLOAK_MASTER_CLIENT}
