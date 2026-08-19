@@ -10,7 +10,7 @@ spring:
         max-attempts: 10
         max-interval: 2000
     vault:
-      enabled: true
+      enabled: false
       fail-fast: false
       host: localhost
       port: 8200
@@ -26,17 +26,18 @@ spring:
         profile-separator: '/'
 
   datasource:
-    url: ${USER_DB_URL}
+    url: ${USER_DB_URL:jdbc:postgresql://localhost:5433/user-db}
     username: ${USER_DB_USERNAME}
     password: ${USER_DB_PASSWORD}
 
 keycloak:
+  use-resource-role-mappings: true
   credentials:
     secret: ${USER_KEYCLOAK_CREDENTIALS}
 
 master:
   user:
-    username: ${USER_KEYCLOAK_MASTER_USERNAME}
+    username: ${USER_KEYCLOAK_MASTER_USERNAME:admin}
     password: ${USER_KEYCLOAK_MASTER_PASSWORD}
-  realm: ${USER_KEYCLOAK_MASTER_REALM}
-  client: ${USER_KEYCLOAK_MASTER_CLIENT}
+  realm: ${USER_KEYCLOAK_MASTER_REALM:master}
+  client: ${USER_KEYCLOAK_MASTER_CLIENT:admin-cli}

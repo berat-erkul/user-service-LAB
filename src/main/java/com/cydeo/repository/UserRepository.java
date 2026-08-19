@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,5 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUserNameAndIsDeleted(String username, boolean isDeleted);
 
     List<User> findAllByRoleDescriptionIgnoreCaseAndIsDeleted(String description, boolean isDeleted);
+
+    @Query("SELECT u FROM User u WHERE u.isDeleted = false AND LOWER(u.role.description) = LOWER(:roleDesc) ORDER BY u.firstName ASC")
+    List<User> findActiveUsersByRoleDescription(@Param("roleDesc") String roleDesc);
 
 }

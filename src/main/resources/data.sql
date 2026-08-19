@@ -1,7 +1,14 @@
 INSERT INTO roles(insert_date_time, insert_user_id, is_deleted, last_update_date_time, last_update_user_id, description)
-VALUES ('2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Admin'),
-       ('2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Manager'),
-       ('2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Employee');
+SELECT '2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Admin'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE description = 'Admin');
+
+INSERT INTO roles(insert_date_time, insert_user_id, is_deleted, last_update_date_time, last_update_user_id, description)
+SELECT '2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Manager'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE description = 'Manager');
+
+INSERT INTO roles(insert_date_time, insert_user_id, is_deleted, last_update_date_time, last_update_user_id, description)
+SELECT '2022-01-05 00:00:00', 1, false, '2022-01-05 00:00:00', 1, 'Employee'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE description = 'Employee');
 
 INSERT INTO users(insert_date_time, insert_user_id, last_update_date_time, last_update_user_id, is_deleted,
                   first_name, last_name, user_name, password, enabled, phone, gender, role_id)
@@ -36,4 +43,5 @@ VALUES ('2022-01-05 00:00:00', 1, '2022-01-05 00:00:00', 1, false, 'Harold', 'Fi
        ('2022-01-05 00:00:00', 1, '2022-01-05 00:00:00', 1, false, 'Michelle', 'Vega',
         'michellevega@email.com', 'Abc1', true, '0912537648', 'FEMALE', 3),
        ('2022-01-05 00:00:00', 1, '2022-01-05 00:00:00', 1, false, 'Kim', 'Fischer',
-        'kimfischer@email.com', 'Abc1', true, '1209786345', 'FEMALE', 2);
+        'kimfischer@email.com', 'Abc1', true, '1209786345', 'FEMALE', 2)
+ON CONFLICT (user_name) DO NOTHING;

@@ -33,7 +33,7 @@ public class UserDTO {
 
     @NotBlank(message = "Username is required.")
     @Email(message = "Username should be in valid email format.")
-    @Size(min = 3, max = 16, message = "Username length should be min 3, max 16.")
+    @Size(min = 3, max = 255, message = "Username length should be min 3, max 255.")
     private String userName;
 
     @NotBlank(message = "Password is required.")

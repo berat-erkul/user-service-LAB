@@ -81,6 +81,52 @@ public class UserController {
     }
 
     @RolesAllowed("Admin")
+    @GetMapping("/read/all")
+    @Operation(summary = "Read all users.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Users are successfully retrieved.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseWrapper.class),
+                            examples = @ExampleObject(value = SwaggerExamples.USER_GET_RESPONSE_LIST_EXAMPLE))),
+            @ApiResponse(responseCode = "403", description = "Access is denied",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExceptionWrapper.class),
+                            examples = @ExampleObject(value = SwaggerExamples.ACCESS_DENIED_FORBIDDEN_RESPONSE_EXAMPLE)))})
+    public ResponseEntity<ResponseWrapper> getUsers() {
+
+        List<UserDTO> foundUsers = userService.readAllUsers();
+
+        return ResponseEntity
+                .ok(ResponseWrapper.builder()
+                        .success(true)
+                        .statusCode(HttpStatus.OK)
+                        .message("Users are successfully retrieved.")
+                        .data(foundUsers)
+                        .build());
+
+    }
+
+    @RolesAllowed({"Admin", "Manager"})
+    @GetMapping("/read/employees")
+    @Operation(summary = "Read all active users with Employee role (for task assignment).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Employees are successfully retrieved.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseWrapper.class))),
+            @ApiResponse(responseCode = "403", description = "Access is denied",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExceptionWrapper.class),
+                            examples = @ExampleObject(value = SwaggerExamples.ACCESS_DENIED_FORBIDDEN_RESPONSE_EXAMPLE)))})
+    public ResponseEntity<ResponseWrapper> getEmployees() {
+
+        List<UserDTO> employees = userService.readAllEmployees();
+
+        return ResponseEntity
+                .ok(ResponseWrapper.builder()
+                        .success(true)
+                        .statusCode(HttpStatus.OK)
+                        .message("Employees are successfully retrieved.")
+                        .data(employees)
+                        .build());
+    }
+
+    @RolesAllowed("Admin")
     @GetMapping("/read/{userName}")
     @Operation(summary = "Read a user by username.")
     @ApiResponses(value = {
@@ -103,30 +149,6 @@ public class UserController {
                         .statusCode(HttpStatus.OK)
                         .message("User is successfully retrieved.")
                         .data(foundUser)
-                        .build());
-
-    }
-
-    @RolesAllowed("Admin")
-    @GetMapping("/read/all")
-    @Operation(summary = "Read all users.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Users are successfully retrieved.",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseWrapper.class),
-                            examples = @ExampleObject(value = SwaggerExamples.USER_GET_RESPONSE_LIST_EXAMPLE))),
-            @ApiResponse(responseCode = "403", description = "Access is denied",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExceptionWrapper.class),
-                            examples = @ExampleObject(value = SwaggerExamples.ACCESS_DENIED_FORBIDDEN_RESPONSE_EXAMPLE)))})
-    public ResponseEntity<ResponseWrapper> getUsers() {
-
-        List<UserDTO> foundUsers = userService.readAllUsers();
-
-        return ResponseEntity
-                .ok(ResponseWrapper.builder()
-                        .success(true)
-                        .statusCode(HttpStatus.OK)
-                        .message("Users are successfully retrieved.")
-                        .data(foundUsers)
                         .build());
 
     }
@@ -156,6 +178,31 @@ public class UserController {
                         .data(result)
                         .build());
 
+    }
+
+    @RolesAllowed({"Admin", "Manager"})
+    @GetMapping("/check/employee/{username}")
+    @Operation(summary = "Check if a user exists and has Employee role.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Employee check result.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ResponseWrapper.class))),
+            @ApiResponse(responseCode = "404", description = "User does not exist.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExceptionWrapper.class),
+                            examples = @ExampleObject(value = SwaggerExamples.USER_NOT_FOUND_RESPONSE_EXAMPLE))),
+            @ApiResponse(responseCode = "403", description = "Access is denied",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExceptionWrapper.class),
+                            examples = @ExampleObject(value = SwaggerExamples.ACCESS_DENIED_FORBIDDEN_RESPONSE_EXAMPLE)))})
+    public ResponseEntity<ResponseWrapper> checkEmployeeByUserName(@PathVariable("username") String username) {
+
+        boolean result = userService.checkEmployeeByUserName(username);
+
+        return ResponseEntity
+                .ok(ResponseWrapper.builder()
+                        .success(true)
+                        .statusCode(HttpStatus.OK)
+                        .message("Employee check is completed.")
+                        .data(result)
+                        .build());
     }
 
     @RolesAllowed("Admin")

@@ -78,6 +78,24 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public List<UserDTO> readAllEmployees() {
+        List<User> employees = userRepository.findActiveUsersByRoleDescription("Employee");
+        return employees.stream()
+                .map(user -> mapperUtil.convert(user, new UserDTO()))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean checkEmployeeByUserName(String username) {
+        User foundUser = userRepository.findByUserNameAndIsDeleted(username, false)
+                .orElseThrow(() -> new UserNotFoundException("User does not exist."));
+        if (foundUser.getRole() == null || foundUser.getRole().getDescription() == null) {
+            return false;
+        }
+        return "Employee".equalsIgnoreCase(foundUser.getRole().getDescription().trim());
+    }
+
+    @Override
     public boolean checkByUserName(String username) {
         userRepository.findByUserNameAndIsDeleted(username, false)
                 .orElseThrow(() -> new UserNotFoundException("User does not exist."));

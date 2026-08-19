@@ -11,6 +11,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,9 +21,33 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ExceptionWrapper> handleIllegalState(IllegalStateException exception) {
+        log.error(exception.getMessage(), exception);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ExceptionWrapper.builder()
+                        .success(false)
+                        .message(exception.getMessage())
+                        .httpStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .localDateTime(LocalDateTime.now())
+                        .build());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ExceptionWrapper> handleMethodNotSupported(HttpRequestMethodNotSupportedException exception) {
+        log.error(exception.getMessage(), exception);
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(ExceptionWrapper.builder()
+                        .success(false)
+                        .message(exception.getMessage())
+                        .httpStatus(HttpStatus.METHOD_NOT_ALLOWED)
+                        .localDateTime(LocalDateTime.now())
+                        .build());
+    }
+
     @ExceptionHandler({Exception.class, RuntimeException.class, Throwable.class})
     public ResponseEntity<ExceptionWrapper> handleGenericExceptions(Throwable exception) {
-        log.error(exception.getMessage());
+        log.error(exception.getMessage(), exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ExceptionWrapper.builder()
                         .success(false)
